@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   analyze-and-test:
@@ -36,12 +37,8 @@ jobs:
       - run: flutter build linux --release
 
   build-apple:
-    name: Build ${{ matrix.target }}
-    runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [macos, ios]
+    name: Build Apple
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -50,10 +47,8 @@ jobs:
           flutter-version: 3.50.4
           cache: true
       - run: flutter pub get
-      - if: matrix.target == 'macos'
-        run: flutter build macos --release
-      - if: matrix.target == 'ios'
-        run: flutter build ios --release --no-codesign
+      - run: flutter build macos --release
+      - run: flutter build ios --release --no-codesign
 
   build-windows:
     name: Build Windows
