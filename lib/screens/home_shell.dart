@@ -1,3 +1,4 @@
+import 'package:bookmark_xporter/app_scope.dart';
 import 'package:bookmark_xporter/screens/accounts_screen.dart';
 import 'package:bookmark_xporter/screens/export_screen.dart';
 import 'package:bookmark_xporter/screens/files_screen.dart';
@@ -13,6 +14,8 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+
+  void openSettings() => setState(() => _index = 3);
 
   static const _destinations = <NavigationDestination>[
     NavigationDestination(
@@ -37,16 +40,15 @@ class _HomeShellState extends State<HomeShell> {
     ),
   ];
 
-  static const _screens = <Widget>[
-    AccountsScreen(),
-    ExportScreen(),
-    FilesScreen(),
-    SettingsScreen(),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 800;
+    final screens = <Widget>[
+      AccountsScreen(onExportRequested: () => setState(() => _index = 1)),
+      const ExportScreen(),
+      const FilesScreen(),
+      const SettingsScreen(),
+    ];
 
     return Scaffold(
       body: Row(
@@ -65,7 +67,7 @@ class _HomeShellState extends State<HomeShell> {
                   ),
               ],
             ),
-          Expanded(child: _screens[_index]),
+          Expanded(child: screens[_index]),
         ],
       ),
       bottomNavigationBar: wide
@@ -78,3 +80,9 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 }
+
+void goToSettings(BuildContext context) {
+  context.findAncestorStateOfType<_HomeShellState>()?.openSettings();
+}
+
+AppController appController(BuildContext context) => AppScope.of(context);
